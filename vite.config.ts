@@ -81,9 +81,8 @@ export default {
     modulePreload: {
       polyfill: false,
     },
-    rollupOptions: {
+    rolldownOptions: {
       input: htmlFiles,
-      treeshake: true,
     },
     outDir: "../dist",
     emptyOutDir: true,

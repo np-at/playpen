@@ -53,7 +53,7 @@ banner.addEventListener("transitionend", (event: TransitionEvent) => {
 function showBanner(): void {
   if (state !== "shown") {
     banner.classList.remove("hidden");
-    void banner.offsetWidth; // flush the display change so the transition re-runs
+    banner.getBoundingClientRect(); // flush the display change so the transition re-runs
     banner.style.opacity = "1";
     state = "shown";
   }

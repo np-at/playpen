@@ -1,6 +1,6 @@
 import { collectSelectorRoots, findSelector, type SelectorRoot } from "../utils/finder";
 
-const nonSemanticTags = ["SCRIPT", "HEAD"];
+const nonSemanticTags = ["SCRIPT", "HEAD", "STYLE"];
 
 function strToHash(str?: string | null): number {
   return hashCode(str ?? "");
@@ -156,14 +156,17 @@ function hashChildren(el: LinkElement): LinkElement {
 
 function MakeSkele(root: Document): void {
   const roots = collectSelectorRoots(root);
-  const nodes = roots.supported.flatMap((selectorRoot) => {
+  const nodes = roots.visited.flatMap((selectorRoot) => {
     if (selectorRoot.nodeType === Node.DOCUMENT_NODE) {
-      const body = (selectorRoot as Document).body;
-      return [hashNode(body)];
+      // body is null for non-HTML (e.g. SVG/XML) iframe documents
+      const body = (selectorRoot as Document).body as HTMLElement | null;
+      return body ? [hashNode(body)] : [];
     }
-    return Array.from(selectorRoot.children).map((child) => hashNode(child));
+    return Array.from(selectorRoot.children)
+      .filter((child) => !nonSemanticTags.includes(child.tagName))
+      .map((child) => hashNode(child));
   });
-  console.log({ nodes, unsupportedRoots: roots.unsupported });
+  console.log({ nodes, skippedRoots: roots.skipped });
 }
 
 MakeSkele(document);

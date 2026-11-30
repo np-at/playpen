@@ -47,7 +47,7 @@ CI (`.github/workflows/workflow.yml`) runs `pnpm test` then `vite build --base /
 
 ### Multi-page app: HTML files are the entry points
 
-`vite.config.ts` sets `root: "src/"` and walks the tree at config time for every `*.html`, feeding them all to `build.rollupOptions.input`. **To add a page, just drop an `index.html` + `index.ts` under `src/demos/<name>/` — no config edit needed.** The same scan is exposed to runtime code as the virtual module `virtual:site-map` (`siteMapPlugin`), which `src/main.ts` reads to render the homepage table of contents. `src/aria-api.d.ts` / `src/vite-env.d.ts` hold ambient types; `vite_plugins/InlineTS.d.ts` declares both `*?inlineTS` (default-exports a `string`) and `virtual:site-map`.
+`vite.config.ts` sets `root: "src/"` and walks the tree at config time for every `*.html`, feeding them all to `build.rolldownOptions.input`. **To add a page, just drop an `index.html` + `index.ts` under `src/demos/<name>/` — no config edit needed.** The same scan is exposed to runtime code as the virtual module `virtual:site-map` (`siteMapPlugin`), which `src/main.ts` reads to render the homepage table of contents. `src/aria-api.d.ts` / `src/vite-env.d.ts` hold ambient types; `vite_plugins/InlineTS.d.ts` declares both `*?inlineTS` (default-exports a `string`) and `virtual:site-map`.
 
 ### Bookmarklets and the `?inlineTS` pipeline
 

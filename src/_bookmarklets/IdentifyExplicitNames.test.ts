@@ -2,7 +2,9 @@ import { afterEach, expect, it } from "vitest";
 import * as identifyExplicitNames from "./IdentifyExplicitNames.ts";
 
 afterEach(() => {
-  document.querySelectorAll("[data-identify-explicit-names-test]").forEach((element) => element.remove());
+  document.querySelectorAll("[data-identify-explicit-names-test]").forEach((element) => {
+    element.remove();
+  });
 });
 
 it("finds a label outside the selected target", () => {

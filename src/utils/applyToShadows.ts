@@ -5,7 +5,7 @@ export function applyToShadows(
   root: Document | ShadowRoot | undefined,
   fn: (root: ShadowRoot) => void,
 ): SelectorRootCollection {
-  if (root === undefined) return { visited: [], skipped: [], supported: [], unsupported: [] };
+  if (root === undefined) return { visited: [], skipped: [] };
   const snapshot = collectSelectorRoots(root);
   for (const visitedRoot of snapshot.visited) {
     if (visitedRoot.nodeType === Node.DOCUMENT_FRAGMENT_NODE) fn(visitedRoot as ShadowRoot);

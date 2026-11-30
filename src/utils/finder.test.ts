@@ -109,8 +109,8 @@ describe("findSelector", () => {
 
     const roots = collectSelectorRoots(document);
 
-    expect(roots.supported).toEqual(expect.arrayContaining([document, shadow, frameDocument]));
-    expect(roots.unsupported).toEqual([]);
+    expect(roots.visited).toEqual(expect.arrayContaining([document, shadow, frameDocument]));
+    expect(roots.skipped).toEqual([]);
   });
 
   it("reports an unreadable iframe without fetching it", () => {
@@ -124,7 +124,7 @@ describe("findSelector", () => {
 
     const roots = collectSelectorRoots(document);
 
-    expect(roots.unsupported).toEqual([{ reason: "cross-origin-iframe", frame }]);
+    expect(roots.skipped).toEqual([{ reason: "cross-origin-iframe", frame }]);
   });
 
   it("continues into nested same-origin iframe documents across window realms", () => {
@@ -137,7 +137,7 @@ describe("findSelector", () => {
 
     const roots = collectSelectorRoots(document);
 
-    expect(roots.supported).toContain(nestedDocument);
+    expect(roots.visited).toContain(nestedDocument);
   });
 
   it("formats a shadow-root selector with the host context consumers need to resolve it", () => {

@@ -291,7 +291,7 @@ function start(): void {
 
   function isRendered(region: Element): boolean {
     try {
-      return isElRendered(region as HTMLElement);
+      return isElRendered(region);
     } catch {
       return true;
     }

@@ -73,8 +73,8 @@ function getXpathAndSource(): void {
   }
 
   const roots = collectSelectorRoots(document);
-  const allEls = roots.supported.flatMap((root) => Array.from(root.querySelectorAll("*")));
-  if (roots.unsupported.length > 0) console.warn("Pathify skipped unsupported roots", roots.unsupported);
+  const allEls = roots.visited.flatMap((root) => Array.from(root.querySelectorAll("*")));
+  if (roots.skipped.length > 0) console.warn("Pathify skipped unsupported roots", roots.skipped);
 
   function downloadReadable(filename: string, text: string | number | boolean): void {
     const allTargetsFileDownloadLinkReadable = document.querySelector("#allTargetsFileDownloadLinkReadable");

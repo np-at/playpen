@@ -39,10 +39,6 @@ export interface SkippedSelectorRoot {
 export interface SelectorRootCollection {
   visited: SelectorRoot[];
   skipped: SkippedSelectorRoot[];
-  /** @deprecated Use `visited`. Kept for bookmarklets already using Task 1's API. */
-  supported: SelectorRoot[];
-  /** @deprecated Use `skipped`. Kept for bookmarklets already using Task 1's API. */
-  unsupported: SkippedSelectorRoot[];
 }
 
 export type SelectorResult =
@@ -91,7 +87,7 @@ export function collectSelectorRoots(root: SelectorRoot): SelectorRootCollection
   }
 
   visit(root);
-  return { visited: visitedRoots, skipped: skippedRoots, supported: visitedRoots, unsupported: skippedRoots };
+  return { visited: visitedRoots, skipped: skippedRoots };
 }
 
 /** Formats a selector with every document/shadow boundary needed to resolve it. */
