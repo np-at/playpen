@@ -101,12 +101,9 @@ export default {
 
           browser: {
             instances: [{ browser: "chromium" }],
-            provider: playwright(),
+            provider: playwright({}),
             enabled: true,
-            headless: true,
-            api: {
-              port: 12222,
-            },
+            headless: true
           },
         },
       },
