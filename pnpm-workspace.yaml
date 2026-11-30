@@ -19,8 +19,12 @@ minimumReleaseAgeExclude:
 onlyBuiltDependencies:
   - esbuild
 overrides:
+  baseline-browser-mapping@>=2.0.0 <2.11.0: ^2.11.0
   brace-expansion@>=4.0.0 <5.0.9: ^5.0.9
+  browserslist@<=4.28.6: ^4.28.7
   dompurify@<3.4.9: ^3.4.9
   dompurify@<=3.4.10: ^3.4.11
   dompurify@<=3.4.11: ^3.4.12
   dompurify@<=3.4.12: ^3.4.13
+  fflate@>=0.8.0 <0.8.3: ^0.8.3
+  zod@<4.6.6: ^4.6.6
