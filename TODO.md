@@ -1,5 +1,54 @@
 # Bookmarklet Reliability Implementation Plan
 
+## Utility audit follow-ups — 2026-11-30
+
+Audit scope: `src/utils/` and its callers. The existing utility suite passed 133 tests across 16 files. Isolated Chromium
+checks reproduced the slot, radio-group, iframe-realm, iframe-overlay, and duplicate-ID defects below. The selector search
+budget and remaining enhancements were identified by inspection. These follow-ups refine the earlier implementation tasks;
+checked items elsewhere do not imply these edge cases are covered.
+
+### High priority — shared rendering and keyboard navigation
+
+- [ ] In `isElRendered.ts`, make `renderedParent()` follow `assignedSlot` before ordinary DOM parents. Verify hidden slot
+  wrappers, `aria-hidden`, and inert slot ancestry in the shared rendering, ARIA-hidden, and tab-order helpers. A button in a
+  `display:none` slot wrapper currently has no client rectangles but returns rendered, returns not ARIA-hidden despite an
+  `aria-hidden=true` wrapper, and appears in computed tab order.
+- [ ] In `tabOrder.ts`, account for radio-group sequential navigation rather than including every radio with nonnegative
+  `tabIndex`. Cover checked and unchecked groups, disabled members, separate forms/roots, and navigation direction. The
+  reproduced checked-group case predicts `[uncheckedRadio, checkedRadio, button]` while Chromium tabs to `[checkedRadio, button]`.
+
+### Medium priority — iframe support and bounded selector search
+
+- [ ] Replace top-window `instanceof` checks in `ariaLive.ts` and `tabOrder.ts` with constructors from the node's own window or
+  suitable node/tag checks. Add iframe tests for image alt text, button-input values, document roots, and shadow/slot traversal.
+  Currently an iframe image's alt text becomes empty and `computeTabOrder(iframe.contentDocument)` returns no stops.
+- [ ] In `drawUtils.ts`, put overlays in the target document or translate rectangles through the iframe chain into the overlay
+  document's coordinates. Cover nested frames, borders, scrolling, and resize. A target at top-viewport x=210 currently receives
+  an overlay at x=10 because its frame-local rectangle is applied to a top-document overlay.
+- [ ] In `finder.ts`, enforce the selector-search budget while generating combinations, before materializing and sorting them.
+  `findUniquePath()` currently checks `threshold` only after `sort(combinations(stack))` has allocated the complete search space.
+  Add a bounded-work regression case for deep, class-heavy markup.
+
+### Lower priority — API consolidation and resource use
+
+- [ ] In `DOMPath.ts`, verify ID uniqueness before shortening a CSS path, or consolidate CSS-path callers around `findSelector()`.
+  A second element with a duplicate ID currently generates a selector that resolves to the first element. No active production
+  caller of the legacy CSS-path API was found during this audit; verify usage again before removing exports.
+- [ ] Add a lifecycle operation for releasing removed owned nodes, and use it when replacing overlays. `drawUtils.ts` removes
+  old overlays from the DOM, but `bookmarkletLifecycle.ts` retains them in its owned-node set until teardown. Verify repeated
+  selection changes do not accumulate retained overlays during a long session.
+- [ ] Reduce overlay layout work in `drawUtils.ts`: batch geometry reads before style writes and evaluate avoiding redundant
+  per-frame updates while preserving tracking of position-only changes. Validate with many overlays and moving targets.
+- [ ] Consolidate `stringUtils.ts` random-string APIs, define and validate supported lengths, and document `short_uuid()` as a
+  custom identifier format. Add boundary tests for zero, negative, fractional, non-finite, and oversized lengths, and document
+  the randomness/collision contract expected by callers.
+- [ ] Exclude generated `src/coverage/` reports from the Vite HTML entry/site-map scan and ESLint. During commit verification,
+  the production build included coverage HTML and warned about its scripts; `pnpm lint` crashed on a generated coverage
+  JavaScript file because a type-aware rule lacked parser services. Git ignores these reports, but the tools also need explicit
+  exclusions. Confirm normal builds and lint behave consistently before and after generating coverage.
+
+---
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or
 > `superpowers:executing-plans` to implement this plan task-by-task. Check off items only after their acceptance checks pass.
 
