@@ -49,27 +49,20 @@ export function identifyExternalLabels(target: Element): LabelledElement[] {
 function IdentifyExplicitNames(target: Element): boolean {
   console.log("target: ", target);
   console.log("name: ", getName(target));
-  const hasAriaLabel: LabelledElement[] = Array.from(target.querySelectorAll("[aria-label]")).map((x) => ({
-    // we know this is defined because we're querying for it
-
-    name: x.getAttribute("aria-label"),
+  const matching = (selector: string): Element[] => [
+    ...(target.matches(selector) ? [target] : []),
+    ...target.querySelectorAll(selector),
+  ];
+  const hasAriaLabel: LabelledElement[] = matching("[aria-label]").map((element) => ({
+    name: element.getAttribute("aria-label"),
     labellingMethod: Labelling.ariaLabel,
-    target: x as HTMLElement,
+    target: element,
   }));
-  const hasAriaLabeledBy: LabelledElement[] = Array.from(target.querySelectorAll("[aria-labelledby],[aria-labeledby]"))
-    .concat(target)
-    .map((x) => ({
-      name: getName(x),
-      labellingMethod: Labelling.ariaLabeledBy,
-      target: x as HTMLElement,
-    }));
-  if (target.getAttribute("aria-labelledby") ?? target.getAttribute("aria-labeledby")) {
-    hasAriaLabeledBy.push({
-      name: getName(target),
-      labellingMethod: Labelling.ariaLabeledBy,
-      target,
-    });
-  }
+  const hasAriaLabeledBy: LabelledElement[] = matching("[aria-labelledby],[aria-labeledby]").map((element) => ({
+    name: getName(element),
+    labellingMethod: Labelling.ariaLabeledBy,
+    target: element,
+  }));
 
   const hasExternalLabel = identifyExternalLabels(target);
   console.dir("hasAriaLabel: ", hasAriaLabel);

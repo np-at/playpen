@@ -25,16 +25,23 @@ interface HashData {
   sum?: number;
 }
 
-declare interface LinkElement extends Element {
-  hash_data?: HashData;
+type LinkElement = Element;
+
+// Each bookmarklet execution computes a fresh snapshot without caching on page elements.
+const hashes = new WeakMap<Element, HashData>();
+function hashData(element: Element): HashData {
+  let data = hashes.get(element);
+  if (data === undefined) {
+    data = {};
+    hashes.set(element, data);
+  }
+  return data;
 }
 
 function hashAttr(el: LinkElement): LinkElement {
-  if (typeof el.hash_data?.attrHash !== "undefined") {
+  const data = hashData(el);
+  if (typeof data.attrHash !== "undefined") {
     return el;
-  }
-  if (typeof el.hash_data === "undefined") {
-    el.hash_data = {};
   }
   let hashStr = 0;
 
@@ -46,7 +53,7 @@ function hashAttr(el: LinkElement): LinkElement {
     hashStr += strToHash(attrName + attr);
   }
 
-  el.hash_data.attrHash = hashStr;
+  data.attrHash = hashStr;
   return el;
 }
 
@@ -75,17 +82,18 @@ interface NodeRep {
   selectorRoot?: "document" | "shadow-root";
 }
 function makeNodeRep(el: LinkElement): NodeRep {
+  const data = hashData(el);
   const selector = findSelector(el);
   const rep: NodeRep = {
     tag: el.tagName,
-    hash: el.hash_data?.sum?.toString(16) ?? "none",
-    hash_num: el.hash_data?.sum,
+    hash: data.sum?.toString(16) ?? "none",
+    hash_num: data.sum,
     children: Array.from(el.children)
       .filter((x) => !nonSemanticTags.includes(x.tagName))
       .map((el) => hashNode(el)),
-    attrHash: el.hash_data?.attrHash,
-    childrenHash: el.hash_data?.childrenHash,
-    textHash: el.hash_data?.textHash,
+    attrHash: data.attrHash,
+    childrenHash: data.childrenHash,
+    textHash: data.textHash,
     sel: selector.supported ? selector.selector : undefined,
     selectorContext: selector.supported ? selector.root : undefined,
     selectorRoot: selector.supported ? selector.rootType : undefined,
@@ -93,35 +101,27 @@ function makeNodeRep(el: LinkElement): NodeRep {
   return rep;
 }
 function hashNode(el: LinkElement): NodeRep {
-  if (typeof el.hash_data?.sum !== "undefined") {
+  const data = hashData(el);
+  if (typeof data.sum !== "undefined") {
     return makeNodeRep(el);
-  }
-  if (typeof el.hash_data === "undefined") {
-    el.hash_data = {};
   }
   el = hashAttr(el);
   el = hashChildren(el);
-  if (
-    typeof el.hash_data?.attrHash === "undefined" ||
-    typeof el.hash_data.childrenHash === "undefined" ||
-    typeof el.hash_data.textHash === "undefined"
-  ) {
-    throw new Error(`hash_data is missing a value. This should not happen. ${JSON.stringify(el.hash_data)}`);
+  if (typeof data.attrHash === "undefined" || typeof data.childrenHash === "undefined" || typeof data.textHash === "undefined") {
+    throw new Error(`hash_data is missing a value. This should not happen. ${JSON.stringify(data)}`);
   }
-  el.hash_data.sum = strToHash(el.tagName) + el.hash_data.attrHash + el.hash_data.childrenHash + el.hash_data.textHash;
-  // console.log(el.hash_data?.sum?.toString(16), el);
-  el.setAttribute("data-hash", el.hash_data.sum.toString(16));
+  data.sum = strToHash(el.tagName) + data.attrHash + data.childrenHash + data.textHash;
+  // console.log(data.sum?.toString(16), el);
+  el.setAttribute("data-hash", data.sum.toString(16));
 
   return makeNodeRep(el);
   // return el as LinkElement & { hash_data: Required<HashData> };
 }
 
 function hashChildren(el: LinkElement): LinkElement {
-  if (typeof el.hash_data?.childrenHash !== "undefined") {
+  const data = hashData(el);
+  if (typeof data.childrenHash !== "undefined") {
     return el;
-  }
-  if (typeof el.hash_data === "undefined") {
-    el.hash_data = {};
   }
   let textHash = 0;
   let childrenNodeHash = 0;
@@ -132,13 +132,9 @@ function hashChildren(el: LinkElement): LinkElement {
         textHash += strToHash(child.textContent);
         break;
       case Node.ELEMENT_NODE:
-        if (child instanceof Element) {
-          // Filter out non-semantic tags
-          if (nonSemanticTags.includes(child.tagName)) continue;
-          childrenNodeHash += hashNode(child).hash_num ?? 0;
-        } else {
-          throw new Error("Node has nodeType of ELEMENT_NODE but is not an LinkElement");
-        }
+        // nodeType works across same-origin iframe realms; instanceof Element does not.
+        if (nonSemanticTags.includes((child as Element).tagName)) continue;
+        childrenNodeHash += hashNode(child as Element).hash_num ?? 0;
         break;
       case Node.COMMENT_NODE:
         console.trace("skipping comment node");
@@ -148,8 +144,8 @@ function hashChildren(el: LinkElement): LinkElement {
         break;
     }
   }
-  el.hash_data.childrenHash = childrenNodeHash;
-  el.hash_data.textHash = textHash;
+  data.childrenHash = childrenNodeHash;
+  data.textHash = textHash;
 
   return el;
 }

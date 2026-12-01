@@ -243,7 +243,6 @@ function getXpathAndSource(): void {
     if (!outputPanelForARCAdded) {
       addOutputPanelForARC();
     }
-    buildMarkdownFileOutput();
     unhighlightElement(el);
     const selector = getXpath(el);
     outputPanelForARC_input.value = pathifySelectorText(selector);
@@ -264,6 +263,7 @@ function getXpathAndSource(): void {
     targetAndSourceCompilationReadable +=
       selectorLabel + "\n" + markup + "🔸🔸🔸🔸🔸🔸🔸🔸🔸🔸🔸🔸 END target and source markup 🔸🔸🔸🔸🔸🔸🔸🔸🔸🔸🔸🔸\n";
     targetAndSourceCompilationProcessed += selectorLabel + "~~~//~~~" + flatten(markup) + "\n";
+    buildMarkdownFileOutput();
     console.clear();
     console.log("targetAndSourceCompilationReadable = \n", targetAndSourceCompilationReadable);
   }

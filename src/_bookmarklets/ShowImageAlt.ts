@@ -44,7 +44,7 @@ function addDisplayItem(lifecycle: BookmarkletLifecycle, text: string, style: Dr
         el.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
       }
     };
-  display.appendChild(display.querySelector("ul") as HTMLUListElement);
+  display.querySelector("ul")?.appendChild(item);
 }
 
 type AltTextErr = {
