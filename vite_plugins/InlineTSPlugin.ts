@@ -100,11 +100,12 @@ export default function inlineTS(opts = {}): Plugin<void> {
       const _src = source.slice(0, source.length - "?inlineTS".length);
 
       if (!_src.startsWith(".")) {
-        resolved[_src] = { content: "" };
-        return _src;
+        resolved[source] = { content: "" };
+        return source;
       }
       if (!importer) return null;
-      const newId = join(dirname(importer), _src);
+      // Keep URL-string modules distinct from executable source imports.
+      const newId = join(dirname(importer), _src) + "?inlineTS";
       resolved[newId] = { content: "" };
       // const newId =  id.slice(3);
       // console.warn(`new id is ${newId}`)
@@ -119,9 +120,10 @@ export default function inlineTS(opts = {}): Plugin<void> {
         return null;
       }
 
-      this.addWatchFile(id);
+      const inputFile = id.slice(0, -"?inlineTS".length);
+      this.addWatchFile(inputFile);
 
-      const { code } = await compile(id, options.minify, false);
+      const { code } = await compile(inputFile, options.minify, false);
 
       // No `map` is returned: the emitted module is a single string literal holding the
       // bookmarklet URL, so esbuild's sourcemap for the bundled JS has no positional
